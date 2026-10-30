@@ -9,10 +9,10 @@
 		<AdditionalFiles Include="DBus\Handlers\*.xml" Namespace="$(RootNamespace).DBus" DBusGeneratorMode="Handler" />
 		<AdditionalFiles Include="DBus\Proxies\*.xml" Namespace="$(RootNamespace).DBus" DBusGeneratorMode="Proxy" />
 		<PackageReference Include="Spectre.Console" Version="0.57.2" />
-		<PackageReference Include="Tmds.DBus.Generator" Version="0.95.1">
+		<PackageReference Include="Tmds.DBus.Generator" Version="0.95.2">
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<PackageReference Include="Tmds.DBus.Protocol" Version="0.95.1" />
+		<PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
 	</ItemGroup>
 
 	<ItemGroup>
