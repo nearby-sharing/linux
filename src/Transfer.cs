@@ -14,7 +14,7 @@ sealed record FileTransfer(Gio.File File) : ITransfer
     {
         using FileStream stream = System.IO.File.OpenRead(File.GetPath() ?? throw new InvalidOperationException("Cannot get path"));
 
-        var fileProvider = CdpFileProvider.FromStream(File.GetParseName(), stream);
+        var fileProvider = CdpFileProvider.FromStream(Path.GetFileName(stream.Name), stream);
         await sender.SendFileAsync(device, fileProvider, progress, cancellation);
     }
 }
