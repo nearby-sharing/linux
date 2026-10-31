@@ -165,7 +165,7 @@
         <property name="application_name">NearShare</property>
         <property name="developer_name">ShortDevelopment</property>
         <property name="license_type">gpl-3-0</property>
-        <property name="website">https://newshare.shortdev.de</property>
-        <property name="issue-url">https://github.com/nearby-sharing/cli</property>
+        <property name="website">https://nearshare.shortdev.de</property>
+        <property name="issue-url">https://github.com/nearby-sharing/linux/issues</property>
     </object>
 </interface>
