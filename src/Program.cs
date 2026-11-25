@@ -3,7 +3,7 @@ using Adw;
 using Microsoft.Extensions.Logging;
 using NearShare;
 
-var loggerFactory = LoggerFactory.Create(builder =>
+Logging = LoggerFactory.Create(builder =>
 {
     builder.ClearProviders();
     builder.AddConsole();
@@ -11,14 +11,30 @@ var loggerFactory = LoggerFactory.Create(builder =>
     builder.SetMinimumLevel(LogLevel.Information);
 });
 
-var app = Adw.Application.New("de.shortdev.nearshare", Gio.ApplicationFlags.FlagsNone);
-app.Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString();
-app.OnActivate += (app, args) =>
+App = Adw.Application.New("de.shortdev.nearshare", Gio.ApplicationFlags.FlagsNone);
+App.Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString();
+App.OnActivate += (app, args) =>
 {
     StyleManager.GetDefault().ColorScheme = ColorScheme.PreferDark;
 
-    MainWindow window = new((Adw.Application)app, loggerFactory);
+    var window = MainWindow.NewWithProperties([]);
+    App.AddWindow(window);
     window.Present();
 };
 
-return app.RunWithSynchronizationContext(args);
+return App.RunWithSynchronizationContext(args);
+
+partial class Program
+{
+    public static Adw.Application App
+    {
+        get => field ?? throw new InvalidOperationException("Application is not initialized yet");
+        private set;
+    }
+
+    public static ILoggerFactory Logging
+    {
+        get => field ?? throw new InvalidOperationException("Application is not initialized yet");
+        private set;
+    }
+}

@@ -1,0 +1,132 @@
+﻿using Gtk 4.0;
+using Adw 1;
+
+template $NearShare.MainWindow : Adw.Window {
+  title: "NearShare";
+  default-width: 512;
+  default-height: 512;
+  receives-default: true;
+
+  content: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-title: true;
+
+      title-widget: Adw.ViewSwitcher {
+        stack: Stack;
+        policy: wide;
+      };
+
+      [end]
+      Gtk.MenuButton MenuButton {
+        icon-name: "open-menu-symbolic";
+        menu-model: menu {
+          item {
+            label: _("_Settings");
+            action: "app.settings";
+          }
+        
+          item {
+            label: _("_About");
+            action: "app.about";
+          }
+        };
+      }
+    }
+
+    content: Gtk.Box {
+      orientation: vertical;
+
+      Adw.Banner {
+        revealed: true;
+        title: _("This software is in preview");
+      }
+
+      Adw.ViewStack Stack {
+        valign: fill;
+        vexpand: true;
+
+        Adw.ViewStackPage {
+          name: "send";
+          title: _("Send");
+          icon-name: "send-to-symbolic";
+
+          child: Adw.Clamp SendPage {
+            Adw.PreferencesPage {
+              Adw.PreferencesGroup {
+                title: _("Select object to share");
+
+                Adw.ActionRow ShareFileAction {
+                  title: _("File");
+                  subtitle: _("Pick a file to share");
+                  icon-name: "document-open-symbolic";
+
+                  activatable-widget: Gtk.Button {};
+                }
+
+                Adw.ActionRow ShareClipboardAction {
+                  title: _("Clipboard");
+                  subtitle: _("Share the current content of your clipboard");
+                  icon-name: "edit-paste-symbolic";
+
+                  activatable-widget: Gtk.Button {};
+                }
+
+                Adw.ActionRow ShareTextAction {
+                  title: _("Text");
+                  subtitle: _("Share plain text entered via dialog");
+                  icon-name: "text-x-generic";
+
+                  activatable-widget: Gtk.Button {};
+                }
+              }
+
+              Adw.PreferencesGroup {
+                title: _("Help");
+
+                Adw.ActionRow DownloadAction {
+                  title: _("Download for Android");
+                  subtitle: _("Download 'Nearby Sharing' for other platforms");
+                  icon-name: "smartphone-symbolic";
+
+                  activatable-widget: Gtk.Button {};
+                }
+
+                Adw.ActionRow OpenFaqAction {
+                  title: _("Open the FAQ");
+                  subtitle: _("Maybe someone had the same question before?");
+                  icon-name: "dialog-question-symbolic";
+
+                  activatable-widget: Gtk.Button {};
+                }
+
+                Adw.ActionRow SetupWindowsAction {
+                  title: _("Setup Windows");
+                  subtitle: _("Ensure your Windows PC is setup correctly");
+                  icon-name: "settings-symbolic";
+
+                  activatable-widget: Gtk.Button {};
+                }
+              }
+            }
+          };
+        }
+
+        Adw.ViewStackPage {
+          name: "receive";
+          title: _("Receive");
+          icon-name: "go-down-symbolic";
+
+          child: Adw.StatusPage {
+            title: _("Not implemented yet");
+          };
+        }
+      }
+    };
+
+    [bottom]
+    Adw.ViewSwitcherBar SwitchBar {
+      stack: Stack;
+    }
+  };
+}

@@ -1,4 +1,5 @@
-﻿using Gtk;
+﻿using System.Diagnostics.CodeAnalysis;
+using Gtk;
 using ShortDev.Microsoft.ConnectedDevices;
 using ShortDev.Microsoft.ConnectedDevices.NearShare;
 using ShortDev.Microsoft.ConnectedDevices.Transports;
@@ -7,31 +8,38 @@ using Dialog = Adw.Dialog;
 
 namespace NearShare;
 
-sealed class ShareDialog : IDisposable
+sealed partial class ShareDialog : IDisposable
 {
-    readonly ITransfer _transfer;
-    readonly Adw.Dialog _dialog;
-    readonly Adw.ViewStack _stack;
-    readonly Gio.ListStore _deviceList;
-    readonly Gtk.ProgressBar _progressBar;
-    readonly ConnectedDevicesPlatform _cdp;
-
-    public ShareDialog(ITransfer transfer, ConnectedDevicesPlatform cdp)
+    public ITransfer Transfer
     {
-        _transfer = transfer;
-        _cdp = cdp;
-
-        var builder = Utils.LoadUI<ShareDialog>();
-        _dialog = builder.GetObject<Adw.Dialog>("dialog")!;
-        _dialog.OnClosed += OnClose;
-
-        _stack = builder.GetObject<Adw.ViewStack>("stack")!;
-        _deviceList = SetupDeviceSelection(builder.GetObject<GridView>("deviceList")!);
-
-        _progressBar = builder.GetObject<Gtk.ProgressBar>("progressBar")!;
+        get => field ?? throw new InvalidOperationException("No transfer specified");
+        private set;
     }
 
-    Gio.ListStore SetupDeviceSelection(GridView gridView)
+    public ConnectedDevicesPlatform Cdp
+    {
+        get => field ?? throw new InvalidOperationException("No transfer specified");
+        private set;
+    }
+
+    private Gio.ListStore _deviceList;
+
+    public static ShareDialog Create(ITransfer transfer, ConnectedDevicesPlatform cdp)
+    {
+        var dialog = NewWithProperties([]);
+        dialog.Transfer = transfer;
+        dialog.Cdp = cdp;
+        return dialog;
+    }
+
+    [MemberNotNull(nameof(_deviceList))]
+    partial void Initialize()
+    {
+        OnClosed += OnClose;
+        _deviceList = SetupDeviceSelection(DeviceList!);
+    }
+
+    private Gio.ListStore SetupDeviceSelection(GridView gridView)
     {
         Gio.ListStore items = Gio.ListStore.New(DeviceWrapper.GetGType());
 
@@ -44,11 +52,6 @@ sealed class ShareDialog : IDisposable
         return items;
     }
 
-    public void Present(Window window)
-    {
-        _dialog.Present(window);
-    }
-
     readonly TaskCompletionSource _promise = new();
     readonly CancellationTokenSource _discoverCancellation = new();
     readonly CancellationTokenSource _transferCancellation = new();
@@ -59,8 +62,8 @@ sealed class ShareDialog : IDisposable
     {
         _foundDevices.Clear();
 
-        _cdp.DeviceDiscovered += OnDeviceDiscovered;
-        _cdp.Discover(_discoverCancellation.Token);
+        Cdp.DeviceDiscovered += OnDeviceDiscovered;
+        Cdp.Discover(_discoverCancellation.Token);
 
         await _promise.Task;
 
@@ -81,16 +84,16 @@ sealed class ShareDialog : IDisposable
         {
             await _discoverCancellation.CancelAsync();
 
-            _stack.VisibleChild = _stack.VisibleChild?.GetNextSibling();
+            Stack.VisibleChild = Stack.VisibleChild?.GetNextSibling();
 
             Progress<NearShareProgress> progress = new();
             progress.ProgressChanged += OnProgress;
 
-            NearShareSender sender = new(_cdp);
-            await _transfer.Execute(sender, item.Device!, progress, _transferCancellation.Token);
+            NearShareSender sender = new(Cdp);
+            await Transfer.Execute(sender, item.Device!, progress, _transferCancellation.Token);
             _promise.TrySetResult();
 
-            _stack.VisibleChild = _stack.VisibleChild?.GetNextSibling();
+            Stack.VisibleChild = Stack.VisibleChild?.GetNextSibling();
         }
         catch (Exception ex)
         {
@@ -101,11 +104,11 @@ sealed class ShareDialog : IDisposable
         {
             if (isWaitingForAcceptance)
             {
-                _stack.VisibleChild = _stack.VisibleChild?.GetNextSibling();
+                Stack.VisibleChild = Stack.VisibleChild?.GetNextSibling();
                 isWaitingForAcceptance = false;
             }
 
-            _progressBar.Fraction = (double)progress.TransferedBytes / progress.TotalBytes;
+            ProgressBar.Fraction = (double)progress.TransferedBytes / progress.TotalBytes;
         }
     }
 

@@ -5,73 +5,56 @@ using Microsoft.Extensions.Logging;
 
 namespace NearShare;
 
-sealed class MainWindow
+sealed partial class MainWindow
 {
-    readonly Adw.Application _app;
-    readonly Adw.Window _window;
-    readonly ILoggerFactory _loggerFactory;
+    private readonly ILoggerFactory _loggerFactory = Program.Logging;
 
-    public MainWindow(Adw.Application app, ILoggerFactory loggerFactory)
+    partial void Initialize()
     {
-        _app = app;
-        _loggerFactory = loggerFactory;
-        var builder = Utils.LoadUI<MainWindow>();
-
-        _window = (Adw.Window)builder.GetObject("window")!;
-
-        SetupMenu(builder);
-        SetupSendPage(builder);
+        SetupMenu();
+        SetupSendPage();
     }
 
-    public void Present()
-    {
-        _window.Present();
-        _app.AddWindow(_window);
-    }
-
-    void SetupMenu(Builder builder)
+    void SetupMenu()
     {
         // Settings Menu
         {
             var settingsAction = Gio.SimpleAction.New("settings", null);
             settingsAction.OnActivate += (s, e) =>
             {
-                SettingsDialog dialog = new();
-                dialog.Present(_window);
+                SettingsDialog dialog = SettingsDialog.NewWithProperties([]);
+                dialog.Present(this);
             };
-            _app.AddAction(settingsAction);
+            Program.App.AddAction(settingsAction);
         }
 
         // About Menu
         {
-            var aboutDialog = builder.GetObject<Adw.Dialog>("aboutDialog")!;
             var aboutAction = Gio.SimpleAction.New("about", null);
-            aboutAction.OnActivate += (s, e) => { aboutDialog.Present(_window); };
-            _app.AddAction(aboutAction);
+            aboutAction.OnActivate += (s, e) => { AboutDialog.Instance.Present(this); };
+            Program.App.AddAction(aboutAction);
         }
     }
 
-    void SetupSendPage(Builder builder)
+    void SetupSendPage()
     {
         // Drag'n'drop
         {
-            var sendPage = (Widget)builder.GetObject("sendPage")!;
             DropTarget dropTarget = DropTarget.New(Gio.FileHelper.GetGType(), DragAction.Copy);
             dropTarget.OnDrop += DropTarget_OnDrop;
-            sendPage.AddController(dropTarget);
+            SendPage.AddController(dropTarget);
         }
 
         // Share file
         {
-            var shareFileAction = builder.GetObject<ActionRow>("shareFileAction")!;
-            shareFileAction.OnActivated += async (button, data) =>
+            ShareFileAction.OnActivated += async (button, data) =>
             {
                 var dialog = FileDialog.New();
 
                 Gio.File? file = null;
                 try
                 {
-                    file = await dialog.OpenAsync(_window);
+                    file = await dialog.OpenAsync(this);
                 }
                 catch
                 {
@@ -86,8 +69,7 @@ sealed class MainWindow
 
         // Share clipboard
         {
-            var shareClipboardAction = builder.GetObject<ActionRow>("shareClipboardAction")!;
-            shareClipboardAction.OnActivated += async (button, data) =>
+            ShareClipboardAction.OnActivated += async (button, data) =>
             {
                 string? clipboardContent = null;
                 try
@@ -107,25 +89,23 @@ sealed class MainWindow
 
         // Share text
         {
-            var shareTextAction = builder.GetObject<ActionRow>("shareTextAction")!;
-            shareTextAction.OnActivated += (button, data) =>
+            ShareTextAction.OnActivated += (button, data) =>
             {
                 SendTextDialog dialog = new()
                 {
                     SendText = SendText
                 };
-                dialog.Present(_window);
+                dialog.Present(this);
             };
         }
 
         // Download
         {
-            var downloadAction = builder.GetObject<ActionRow>("downloadAction")!;
-            downloadAction.OnActivated += async (sender, args) =>
+            DownloadAction.OnActivated += async (sender, args) =>
             {
                 try
                 {
-                    await UriLauncher.New("https://nearshare.shortdev.de/download/").LaunchAsync(_window);
+                    await UriLauncher.New("https://nearshare.shortdev.de/download/").LaunchAsync(this);
                 }
                 catch (Exception e)
                 {
@@ -136,12 +116,11 @@ sealed class MainWindow
 
         // Open Faq
         {
-            var openFaqAction = builder.GetObject<ActionRow>("openFaqAction")!;
-            openFaqAction.OnActivated += async (sender, args) =>
+            OpenFaqAction.OnActivated += async (sender, args) =>
             {
                 try
                 {
-                    await UriLauncher.New("https://nearshare.shortdev.de/faq/").LaunchAsync(_window);
+                    await UriLauncher.New("https://nearshare.shortdev.de/faq/").LaunchAsync(this);
                 }
                 catch (Exception e)
                 {
@@ -152,12 +131,11 @@ sealed class MainWindow
 
         // Setup Windows
         {
-            var setupWindowsAction = builder.GetObject<ActionRow>("setupWindowsAction")!;
-            setupWindowsAction.OnActivated += async (sender, args) =>
+            SetupWindowsAction.OnActivated += async (sender, args) =>
             {
                 try
                 {
-                    await UriLauncher.New("https://nearshare.shortdev.de/setup/").LaunchAsync(_window);
+                    await UriLauncher.New("https://nearshare.shortdev.de/setup/").LaunchAsync(this);
                 }
                 catch (Exception e)
                 {
@@ -199,8 +177,8 @@ sealed class MainWindow
     async void StartTransfer(ITransfer transfer)
     {
         using var cdp = await CdpUtils.Create(Environment.MachineName, _loggerFactory);
-        using ShareDialog dialog = new(transfer, cdp);
-        dialog.Present(_window);
+        using ShareDialog dialog = ShareDialog.Create(transfer, cdp);
+        dialog.Present(this);
         try
         {
             await dialog.ExecuteAsync();
@@ -218,7 +196,7 @@ sealed class MainWindow
                 DefaultResponse = "ok"
             };
             errorDialog.AddResponse("ok", "Ok");
-            errorDialog.Present(_window);
+            errorDialog.Present(this);
         }
     }
 }

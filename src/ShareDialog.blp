@@ -1,0 +1,71 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $NearShare.ShareDialog : Adw.Dialog {
+  title: _("Share");
+  content-width: 360;
+  width-request: 360;
+  height-request: 200;
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {}
+
+    content: Adw.Clamp {
+      Adw.ViewStack Stack {
+        Adw.ViewStackPage {
+          child: Gtk.ScrolledWindow {
+            hscrollbar-policy: never;
+            propagate-natural-height: true;
+
+            Gtk.GridView DeviceList {
+              min-columns: 3;
+            }
+          };
+        }
+
+        Adw.ViewStackPage SpinnerPage {
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 8;
+            valign: center;
+
+            Adw.Spinner {
+              width-request: 48;
+              height-request: 48;
+            }
+
+            Gtk.Label {
+              label: _("Waiting for acceptance");
+            }
+          };
+        }
+
+        Adw.ViewStackPage ProgressPage {
+          child: Gtk.ProgressBar ProgressBar {
+            valign: center;
+            show-text: true;
+            text: _("Transfer in progress");
+          };
+        }
+
+        Adw.ViewStackPage DonePage {
+          child: Gtk.Box {
+            orientation: vertical;
+            spacing: 8;
+            valign: center;
+
+            Gtk.Image {
+              icon-name: "checkbox-checked";
+              pixel-size: 50;
+            }
+
+            Gtk.Label {
+              label: _("Done");
+            }
+          };
+        }
+      }
+    };
+  }
+}

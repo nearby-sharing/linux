@@ -1,0 +1,30 @@
+﻿using Gtk 4.0;
+using Adw 1;
+
+template $NearShare.SettingsDialog : Adw.PreferencesDialog {
+  title: _("Settings");
+
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup {
+      title: _("Appearance");
+
+      Adw.SwitchRow darkThemeToggle {
+        title: _("Dark theme");
+        subtitle: _("Force dark mode");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Connected Devices Platform");
+
+      Adw.EntryRow {
+        title: _("Device Name");
+      }
+
+      Adw.SwitchRow {
+        title: _("Advertise via Network");
+        subtitle: _("Allow all devices on your network to discover you");
+      }
+    }
+  }
+}
