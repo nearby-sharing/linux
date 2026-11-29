@@ -91,11 +91,10 @@ sealed partial class MainWindow
         {
             ShareTextAction.OnActivated += (button, data) =>
             {
-                SendTextDialog dialog = new()
-                {
-                    SendText = SendText
-                };
-                dialog.Present(this);
+                SendTextDialog dialog = SendTextDialog.NewWithProperties([]);
+                dialog.SendText += SendText;
+                dialog.SetTransientFor(this);
+                dialog.Present();
             };
         }
 
